@@ -52,25 +52,25 @@ const specs = [
     id: "text",
     name: "Text and source",
     detail: "Zero-width Unicode, bidirectional overrides, Cyrillic and Greek homoglyphs, trailing-space and tab channels, mixed line endings.",
-    href: "/docs#commands",
+    href: "/docs/#commands",
   },
   {
     id: "media",
     name: "Images, audio and media",
     detail: "Pixel-level LSB anomalies (chi-square, RS, entropy, sample-pair), PNG private chunks, JPEG EXIF/XMP/IPTC, PCM audio statistics.",
-    href: "/docs#commands",
+    href: "/docs/#commands",
   },
   {
     id: "documents",
     name: "Documents and containers",
     detail: "PDF embedded files, DOCX/PPTX/XLSX/ZIP members, nested archives, hidden content in SVG and HTML.",
-    href: "/docs#limits",
+    href: "/docs/#limits",
   },
   {
     id: "watermarks",
     name: "Watermarks and provenance",
     detail: "Metadata, structural and text-pattern evidence, device fingerprints, and C2PA manifests validated through c2patool.",
-    href: "/docs#commands",
+    href: "/docs/#commands",
   },
 ];
 
@@ -100,9 +100,9 @@ const useCases = [
           </p>
           <p class="hero__actions">
             <a class="btn btn--solid" href="#install">Install StegGuard</a>
-            <a class="btn" id="live-scan" href="/scan/">Try it on your text</a>
-            <a class="btn" href="/demo">See it run on {countWord(demo.total_files)} sample files</a>
-            <a class="btn btn--ghost" href="/docs">CLI reference</a>
+            <a class="btn" id="live-scan" href="/scan/">Full text scanner</a>
+            <a class="btn" href="/demo/">See it run on {countWord(demo.total_files)} sample files</a>
+            <a class="btn btn--ghost" href="/docs/">CLI reference</a>
           </p>
         </div>
         <img class="hero__banner" src="/images/steg_banner.png" width="630" height="276" alt="StegGuard — Uncovering hidden data" />

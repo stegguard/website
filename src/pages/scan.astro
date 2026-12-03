@@ -3,12 +3,24 @@ import Layout from "../layouts/Layout.astro";
 import LiveScan from "../components/LiveScan.astro";
 ---
 
-<Layout title="Scan text · StegGuard" description="Check text for hidden Unicode characters and whitespace in your browser.">
+<Layout
+  title="Scan text · StegGuard"
+  description="Run the StegGuard Python text detector locally in your browser via WebAssembly to check for hidden Unicode characters, homoglyphs, bidi controls, trailing whitespace, and mixed line endings."
+>
   <main id="content" class="wrap scan-page">
-    <LiveScan />
+    <div class="scan-page__main">
+      <p class="crumb"><a href="/">StegGuard</a> <span aria-hidden="true">/</span> Scan text</p>
+      <LiveScan />
+    </div>
   </main>
 </Layout>
 
 <style>
-  .scan-page { max-width: 52rem; padding-block: var(--space-8); }
+  .scan-page {
+    padding-block: var(--space-12) var(--space-24);
+  }
+  .scan-page__main {
+    min-width: 0;
+    max-width: 48rem;
+  }
 </style>

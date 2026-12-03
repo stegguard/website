@@ -48,13 +48,20 @@ repos:
     id: "python",
     label: "Python",
     file: "check_input.py",
-    note: "analyze_file takes a Path and returns a dict. total_hidden is set for text and binary files alike.",
+    note: "analyze_file takes a Path and returns a dict. Check error first, then hidden characters, whitespace, line endings, and watermark/layout findings.",
     lines: code(`
 from pathlib import Path
 from stegguard import analyze_file
 
 result = analyze_file(Path("scraped_page.html"))
-if result["total_hidden"]:
+if result["error"]:
+    raise RuntimeError(result["error"])
+if (
+    result["total_hidden"]
+    or result["trailing_whitespace_lines"]
+    or result["mixed_line_endings"]
+    or result.get("watermark", {}).get("findings")
+):
     raise ValueError("hidden content in model input")
 `),
   },

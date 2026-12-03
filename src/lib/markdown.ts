@@ -1,10 +1,20 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Docs live in the sibling stegguard-oss package; Astro runs from the project root.
-const DOCS_DIR = process.env.STEGGUARD_DOCS_DIR ?? join(process.cwd(), "..", "stegguard-oss", "docs");
+// Docs live in the sibling StegGuard checkout (../stegguard locally, ../stegguard-oss in CI);
+// Astro runs from the project root.
+function resolveDocsDir(): string {
+  if (process.env.STEGGUARD_DOCS_DIR) return process.env.STEGGUARD_DOCS_DIR;
+  for (const sibling of ["stegguard", "stegguard-oss"]) {
+    const candidate = join(process.cwd(), "..", sibling, "docs");
+    if (existsSync(candidate)) return candidate;
+  }
+  return join(process.cwd(), "..", "stegguard", "docs");
+}
 
-/** Read a markdown file from ../stegguard-oss/docs, failing the build with a clear error. */
+const DOCS_DIR = resolveDocsDir();
+
+/** Read a markdown file from the sibling StegGuard docs directory, failing the build with a clear error. */
 export function readDoc(name: string): string {
   const path = join(DOCS_DIR, name);
   try {
