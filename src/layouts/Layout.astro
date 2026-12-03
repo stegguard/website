@@ -6,15 +6,17 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
 const {
   title = "StegGuard: your text has characters you can't see",
   description = "StegGuard finds invisible Unicode, homoglyphs, Trojan Source overrides, whitespace channels and watermark signals in code, documents, images and audio. Python standard library only, offline by default.",
+  noindex = false,
 } = Astro.props;
 
 // Absolute URLs for social previews; Astro.site comes from astro.config.mjs.
-const ogImage = new URL("/images/steg_banner.png", Astro.site);
+const ogImage = new URL("/images/og_banner.png", Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
@@ -23,47 +25,53 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#09090B" />
     <script is:inline>
       // Runs before styles so nobody sees a flash of the wrong theme.
       // Dark is the default; light only when the visitor has picked it.
       (function () {
         var stored = null;
         try { stored = localStorage.getItem("theme"); } catch (e) {}
-        document.documentElement.dataset.theme = stored === "light" ? "light" : "dark";
+        var theme = stored === "light" ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "light" ? "#FAFAFA" : "#09090B");
       })();
     </script>
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" href="/images/steg_logo.png" />
-    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="StegGuard — Uncovering hidden data" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#09090B" />
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
     <header class="top">
       <div class="top__inner">
         <a href="/" class="brand">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="10" cy="10" r="7.5"></circle>
-            <path d="M15.5 15.5L21 21"></path>
-            <path d="M7.5 8.5L10 13.5L12.5 8.5"></path>
-            <path d="M7.5 8.5L6.5 6M12.5 8.5L13.5 6"></path>
-          </svg>
+          <img class="brand__icon" src="/images/steg_icon.png" width="24" height="24" alt="" aria-hidden="true" />
           <span>StegGuard</span>
         </a>
         <nav class="top__nav" aria-label="Primary">
           <a href="/scan/" aria-current={path === "/scan" ? "page" : undefined}>Scan text</a>
-          <a href="/demo" aria-current={path === "/demo" ? "page" : undefined}>Demo</a>
-          <a href="/blog" aria-current={path === "/blog" ? "page" : undefined}>Blog</a>
-          <a href="/docs" aria-current={path === "/docs" ? "page" : undefined}>Docs</a>
+          <a href="/demo/" aria-current={path === "/demo" ? "page" : undefined}>Demo</a>
+          <a href="/blog/" aria-current={path === "/blog" ? "page" : undefined}>Blog</a>
+          <a href="/docs/" aria-current={path === "/docs" ? "page" : undefined}>Docs</a>
           <a class="top__gh" href="https://github.com/stegguard/stegguard" aria-label="StegGuard on GitHub" title="GitHub">
             <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
@@ -86,7 +94,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
     <footer class="foot">
       <p>
-        StegGuard · Apache-2.0 · <a href="/docs">Docs</a> ·{" "}
+        StegGuard · Apache-2.0 · <a href="/docs/">Docs</a> ·{" "}
         <a href="https://github.com/stegguard/stegguard">Source</a> ·{" "}
         <a href="https://github.com/stegguard/stegguard/security/policy">Security policy</a>
       </p>
@@ -96,7 +104,12 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       // Theme toggle: dark by default; an explicit choice sticks.
       const root = document.documentElement;
       const toggle = document.getElementById("theme");
-      const sync = () => toggle?.setAttribute("aria-pressed", String(root.dataset.theme === "light"));
+      const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      const sync = () => {
+        const isLight = root.dataset.theme === "light";
+        toggle?.setAttribute("aria-pressed", String(isLight));
+        if (themeMeta) themeMeta.content = isLight ? "#FAFAFA" : "#09090B";
+      };
       const switchTheme = () => {
         root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
         try {
@@ -127,16 +140,24 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       sync();
 
       // Copy buttons on code panels. The label change is the only feedback.
+      const copyTimers = new WeakMap<HTMLButtonElement, number>();
       document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {
         btn.addEventListener("click", async () => {
+          window.clearTimeout(copyTimers.get(btn));
           try {
             await navigator.clipboard.writeText(btn.dataset.copy ?? "");
+            btn.textContent = "Copied";
           } catch {
             btn.textContent = "Copy failed";
-            return;
           }
-          btn.textContent = "Copied";
-          setTimeout(() => (btn.textContent = "Copy"), 2000);
+          window.clearTimeout(copyTimers.get(btn));
+          copyTimers.set(
+            btn,
+            window.setTimeout(() => {
+              btn.textContent = "Copy";
+              copyTimers.delete(btn);
+            }, 2000),
+          );
         });
       });
 

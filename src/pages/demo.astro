@@ -126,4 +126,38 @@ const toc = [
       <ul>{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ul>
     </nav>
   </div>
+
+  <script>
+    const frame = document.querySelector<HTMLIFrameElement>("iframe.report-frame");
+    if (frame) {
+      const DARK_CSS =
+        ":root{--bg:#1F1E1B;--s:#262521;--s2:#2D2C27;--b:#3A382F;--t:#EDEAE2;--td:#A29C8E;--accent:#E08D6D;--critical:#F2867A;--high:#E08D6D;--medium:#D9A85C;--low:#8FAEC9;--clean:#98BA8A;--lsb:#D69CC8;--eol:#B3A6D9;color-scheme:dark;}";
+      const LIGHT_CSS =
+        ":root{--bg:#FAF9F5;--s:#F0EEE6;--s2:#E9E6DB;--b:#DFD9CA;--t:#1F1E1D;--td:#71695C;--accent:#B04A2C;--critical:#B3261E;--high:#B04A2C;--medium:#9A6620;--low:#4A6B8A;--clean:#57794C;--lsb:#8A4A7A;--eol:#6A5A8C;color-scheme:light;}";
+
+      const syncReportTheme = () => {
+        try {
+          const doc = frame.contentDocument;
+          if (!doc?.head) return;
+          let style = doc.getElementById("site-theme-sync") as HTMLStyleElement | null;
+          if (!style) {
+            style = doc.createElement("style");
+            style.id = "site-theme-sync";
+            doc.head.appendChild(style);
+          }
+          const isLight = document.documentElement.dataset.theme === "light";
+          style.textContent = isLight ? LIGHT_CSS : DARK_CSS;
+        } catch {}
+      };
+
+      frame.addEventListener("load", syncReportTheme);
+      if (frame.contentDocument?.readyState === "complete") syncReportTheme();
+
+      const observer = new MutationObserver(syncReportTheme);
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+    }
+  </script>
 </Layout>

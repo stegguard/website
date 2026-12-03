@@ -71,10 +71,18 @@ def posix(path: str) -> str:
     return path.replace("\\", "/")
 
 
+def default_stegguard() -> Path:
+    for sibling in ("stegguard", "stegguard-oss"):
+        candidate = SITE.parent / sibling
+        if candidate.exists():
+            return candidate
+    return SITE.parent / "stegguard"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--samples", type=Path, default=SITE.parent.parent / "stegno_samples")
-    parser.add_argument("--stegguard", type=Path, default=SITE.parent / "stegguard-oss")
+    parser.add_argument("--stegguard", type=Path, default=default_stegguard())
     args = parser.parse_args()
     # Resolve real paths (the scans run in a temp dir); leave a bare name for PATH lookup.
     stegguard = args.stegguard.resolve() if args.stegguard.exists() else args.stegguard

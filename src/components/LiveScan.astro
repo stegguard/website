@@ -1,84 +1,381 @@
-<section id="live-scan" aria-labelledby="live-scan-title">
-  <h1 id="live-scan-title">Scan your text</h1>
-  <label class="sandbox__label" for="live-text">Paste text or an LLM response</label>
-  <textarea id="live-text" class="sandbox__text" rows="5" spellcheck="false" autocomplete="off" aria-describedby="scan-note"></textarea>
-  <p id="scan-note">StegGuard checks Unicode characters and whitespace in your browser. Your text stays on this device. Limit 32 KiB.</p>
-  <button id="scan-submit" class="btn btn--solid" type="button" disabled>Scan with StegGuard</button>
-  <noscript>Enable JavaScript to run a scan.</noscript>
-  <p id="scan-status" role="status"></p>
-  <ul id="scan-findings"></ul>
+<section id="live-scan" class="scan" aria-labelledby="live-scan-title">
+  <h1 id="live-scan-title" class="scan__title">Scan text locally</h1>
+  <p class="lede scan__lede">
+    Runs the actual StegGuard Python text detector locally in a WebAssembly worker. Unlike the
+    lightweight preview on the <a href="/">home page</a>, this checks the full Unicode zero-width
+    set, homoglyphs, bidi and control characters, trailing whitespace, and mixed line endings. Your
+    text never leaves this device; the first scan downloads ~13 MB for the local Python WebAssembly
+    runtime.
+  </p>
+
+  <div class="scan__panel">
+    <label class="sandbox__label" for="live-text">Paste text or an LLM response</label>
+    <textarea
+      id="live-text"
+      class="sandbox__text scan__text"
+      rows="7"
+      spellcheck="false"
+      autocomplete="off"
+      placeholder="Paste text, source code, or a prompt to scan…"
+      aria-describedby="scan-note"
+    ></textarea>
+
+    <div class="scan__bar">
+      <button id="scan-submit" class="btn btn--solid scan__submit" type="button" disabled>
+        Scan with StegGuard
+      </button>
+      <p id="scan-note" class="scan__note">
+        Stays on this device · Limit 32 KiB · First scan loads ~13 MB runtime
+      </p>
+    </div>
+
+    <noscript>
+      <p class="scan__noscript">Enable JavaScript to run the local browser scanner.</p>
+    </noscript>
+  </div>
+
+  <p id="scan-status" class="scan__status" role="status" aria-live="polite"></p>
+  <ul id="scan-findings" class="scan__findings"></ul>
 </section>
+
+<style>
+  .scan__title {
+    font-size: clamp(2.25rem, 5vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .scan__lede {
+    max-width: 42rem;
+    margin-bottom: var(--space-8);
+  }
+
+  .scan__panel {
+    min-width: 0;
+    padding: clamp(var(--space-4), 4vw, var(--space-6));
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+  }
+
+  .scan__text {
+    min-height: 10rem;
+  }
+
+  .scan__text::placeholder {
+    color: var(--subtle);
+  }
+
+  .scan__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  .scan__note {
+    margin: 0;
+    max-width: none;
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+
+  .scan__noscript {
+    margin: var(--space-4) 0 0;
+    max-width: none;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+    border-radius: var(--radius);
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-size: var(--text-ui);
+  }
+
+  .scan__status {
+    margin: var(--space-6) 0 0;
+    max-width: none;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: var(--text-ui);
+    line-height: 1.5;
+  }
+
+  /* Keep the live region in the accessibility tree while collapsing empty space. */
+  .scan__status:empty {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .scan__status[data-state="busy"] {
+    color: var(--note);
+    background: var(--note-bg);
+    border-color: color-mix(in srgb, var(--note) 35%, transparent);
+  }
+
+  .scan__status[data-state="clean"] {
+    color: var(--tip);
+    background: var(--tip-bg);
+    border-color: color-mix(in srgb, var(--tip) 35%, transparent);
+  }
+
+  .scan__status[data-state="found"] {
+    color: var(--found);
+    background: var(--found-soft);
+    border-color: color-mix(in srgb, var(--found) 35%, transparent);
+  }
+
+  .scan__status[data-state="warn"] {
+    color: var(--warn);
+    background: var(--warn-bg);
+    border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+  }
+
+  .scan__findings {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    overflow: hidden;
+  }
+
+  .scan__findings:empty {
+    display: none;
+  }
+
+  .scan__findings :global(li) {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    font: 400 var(--text-code)/1.6 var(--font-mono);
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .scan__findings :global(li:last-child) {
+    border-bottom: 0;
+  }
+
+  .scan__findings :global(li::before) {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--found);
+    transform: translateY(-1px);
+  }
+</style>
+
 <script>
-  const root = document.querySelector("#live-scan");
+  type StatusState = "busy" | "clean" | "found" | "warn";
+
+  interface ScanResponse {
+    id?: number;
+    failed?: boolean;
+    complete?: boolean;
+    unsupported?: boolean;
+    error?: string | null;
+    findings?: string[];
+  }
+
+  const root = document.querySelector<HTMLElement>("#live-scan");
   if (root) {
-    const input = root.querySelector("textarea")!;
-    const submit = root.querySelector("button")!;
-    const status = root.querySelector("#scan-status")!;
-    const findings = root.querySelector("ul")!;
+    const input = root.querySelector<HTMLTextAreaElement>("#live-text")!;
+    const submit = root.querySelector<HTMLButtonElement>("#scan-submit")!;
+    const status = root.querySelector<HTMLElement>("#scan-status")!;
+    const findings = root.querySelector<HTMLUListElement>("#scan-findings")!;
     const limit = 32768;
     const encoder = new TextEncoder();
     const tooLarge = (text: string) => text.length > limit || encoder.encode(text).length > limit;
-    let previous = "";
-    let active: Worker | undefined;
+
+    let previous = tooLarge(input.value) ? "" : input.value;
+    let worker: Worker | undefined;
+    let ready = false;
+    let running = false;
+    let scanId = 0;
     let timeout: number | undefined;
 
-    function stop() {
-      window.clearTimeout(timeout);
-      active?.terminate();
-      active = undefined;
+    function setStatus(message: string, state?: StatusState) {
+      status.textContent = message;
+      if (message && state) {
+        status.dataset.state = state;
+      } else {
+        delete status.dataset.state;
+      }
+    }
+
+    function clearTimer() {
+      if (timeout !== undefined) {
+        window.clearTimeout(timeout);
+        timeout = undefined;
+      }
+    }
+
+    function finishScan() {
+      clearTimer();
+      running = false;
       submit.disabled = !input.value;
     }
 
+    function disposeWorker() {
+      clearTimer();
+      worker?.terminate();
+      worker = undefined;
+      ready = false;
+      running = false;
+      submit.disabled = !input.value;
+    }
+
+    function syncState() {
+      if (!tooLarge(input.value)) previous = input.value;
+      submit.disabled = running || !input.value;
+    }
+
+    function incompleteMessage(error: unknown): string {
+      const detail = typeof error === "string" ? error.toLowerCase() : "";
+      if (detail.includes("max_findings")) {
+        return "Scan incomplete. The findings limit (100) was reached.";
+      }
+      if (detail.includes("max_file_bytes")) {
+        return "Scan incomplete. The 32 KiB text size limit was exceeded.";
+      }
+      if (detail.includes("max_scan_seconds") || detail.includes("timeout") || detail.includes("timed out")) {
+        return "Scan incomplete. The scan time limit was reached.";
+      }
+      return "Scan incomplete. A scanner limit was reached.";
+    }
+
+    function getWorker(): Worker {
+      if (worker) return worker;
+      const current = new Worker("/scan-worker.js");
+      worker = current;
+
+      current.onerror = () => {
+        if (current !== worker) return;
+        const wasRunning = running;
+        const wasReady = ready;
+        scanId += 1;
+        disposeWorker();
+        if (wasRunning) {
+          setStatus(
+            wasReady
+              ? "The local scanner stopped unexpectedly. Try again."
+              : "Could not start the local scanner.",
+            "warn",
+          );
+        }
+      };
+
+      current.onmessage = ({ data }: MessageEvent<ScanResponse>) => {
+        if (current !== worker || !running || data?.id !== scanId) return;
+        finishScan();
+        if (data.failed) {
+          setStatus("Could not load or run the local scanner.", "warn");
+          return;
+        }
+        ready = true;
+        if (data.unsupported) {
+          setStatus("This text contains unsupported characters.", "warn");
+          return;
+        }
+        const items = Array.isArray(data.findings) ? data.findings : [];
+        for (const finding of items) {
+          const item = document.createElement("li");
+          item.textContent = finding;
+          findings.append(item);
+        }
+        if (!data.complete || data.error) {
+          setStatus(incompleteMessage(data.error), "warn");
+          return;
+        }
+        if (items.length > 0) {
+          setStatus(
+            `Scan complete. ${items.length} ${items.length === 1 ? "finding" : "findings"}.`,
+            "found",
+          );
+          return;
+        }
+        setStatus("Scan complete. No matching Unicode or whitespace findings.", "clean");
+      };
+
+      return current;
+    }
+
+    syncState();
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted && running) {
+        scanId += 1;
+        disposeWorker();
+        setStatus("");
+      } else {
+        syncState();
+      }
+    });
+
     input.addEventListener("input", () => {
-      stop();
+      if (running) {
+        scanId += 1;
+        disposeWorker();
+      }
       findings.replaceChildren();
       if (tooLarge(input.value)) {
         input.value = previous;
-        status.textContent = "Edit rejected. The limit is 32 KiB. Your previous text is still in the field.";
+        setStatus(
+          "Edit rejected. The limit is 32 KiB. Your previous text is still in the field.",
+          "warn",
+        );
       } else {
         previous = input.value;
-        status.textContent = "";
+        setStatus("");
       }
       submit.disabled = !input.value;
     });
 
+    input.addEventListener("keydown", (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && !submit.disabled) {
+        event.preventDefault();
+        submit.click();
+      }
+    });
+
     submit.addEventListener("click", () => {
-      if (active || !input.value || tooLarge(input.value)) return;
+      if (running || !input.value) return;
+      if (tooLarge(input.value)) {
+        setStatus("Text exceeds the 32 KiB limit. Shorten the input and try again.", "warn");
+        return;
+      }
+      running = true;
+      const id = ++scanId;
       submit.disabled = true;
       findings.replaceChildren();
-      status.textContent = "Loading the local scanner…";
+      setStatus(
+        ready
+          ? "Scanning…"
+          : "Loading local Python scanner (~13 MB, stays on this device)…",
+        "busy",
+      );
       try {
-        const worker = new Worker("/scan-worker.js");
-        active = worker;
+        const current = getWorker();
         timeout = window.setTimeout(() => {
-          stop();
-          status.textContent = "The local scan timed out. Try again.";
+          if (!running || id !== scanId) return;
+          disposeWorker();
+          setStatus("The local scan timed out. Try again.", "warn");
         }, 60000);
-        worker.onerror = () => {
-          if (active !== worker) return;
-          stop();
-          status.textContent = "Could not start the local scanner.";
-        };
-        worker.onmessage = ({ data }) => {
-          if (active !== worker) return;
-          stop();
-          if (data.failed || data.unsupported) {
-            status.textContent = data.unsupported ? "This text contains unsupported characters." : "Could not load or run the local scanner.";
-            return;
-          }
-          for (const finding of data.findings) {
-            const item = document.createElement("li");
-            item.textContent = finding;
-            findings.append(item);
-          }
-          status.textContent = !data.complete ? "Scan incomplete. The findings limit was reached."
-            : data.findings.length ? `Scan complete. Findings: ${data.findings.length}.`
-            : "Scan complete. No matching Unicode or whitespace findings.";
-        };
-        worker.postMessage(input.value);
+        current.postMessage({ id, text: input.value });
       } catch {
-        stop();
-        status.textContent = "Could not start the local scanner.";
+        disposeWorker();
+        setStatus("Could not start the local scanner.", "warn");
       }
     });
   }
