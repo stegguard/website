@@ -82,8 +82,8 @@ const toc = [
         ))}
       </ul>
 
-      <h2 id="formats"><a class="anchor" href="#formats">File support in 0.6.1</a></h2>
-      <p>StegGuard 0.6.1 detects text markers inside DOCX, PPTX, XLSX, EPUB and ODT files, and preserves text detection and watermark findings in files containing malformed UTF-8, including files with a UTF-8 byte order mark. For BOM-marked UTF-16 and malformed UTF-8 text, detector findings refer to byte offsets in the original file.</p>
+      <h2 id="formats"><a class="anchor" href="#formats">File support in 0.7.0</a></h2>
+      <p>StegGuard 0.7.0 detects, decodes, and sanitizes emoji/Unicode smuggling via Variation Selectors (<code>U+FE00</code>–<code>U+FE0F</code>, <code>U+E0100</code>–<code>U+E01EF</code>) and Unicode Tags (<code>U+E0000</code>–<code>U+E007F</code>) while preserving legitimate emojis, CJK IVS, and RGI subdivision flags. It also detects text markers inside DOCX, PPTX, XLSX, EPUB and ODT files, and preserves text detection and watermark findings in files containing malformed UTF-8, including files with a UTF-8 byte order mark. For BOM-marked UTF-16 and malformed UTF-8 text, detector findings refer to byte offsets in the original file.</p>
       <div class="table-scroll"><table class="spec">
         <thead><tr><th scope="col">Operation</th><th scope="col">Inputs and coverage</th></tr></thead>
         <tbody>
@@ -148,7 +148,7 @@ const toc = [
       </div>
 
       <h2 id="more"><a class="anchor" href="#more">More in the repo</a></h2>
-      <p>The 0.6.1 detection baseline covers 38 synthetic fixtures. It flagged all 16 planted cases and returned clean results for all 22 benign files. Every scan completed.</p>
+      <p>The 0.7.0 detection baseline covers 41 synthetic fixtures. It flagged all 18 planted cases and returned clean results for all 23 benign files. Every scan completed.</p>
       <div class="cards">
         <a class="card" href="https://github.com/stegguard/stegguard/blob/main/docs/compatibility.md">
           <span class="card__title">Compatibility policy</span>
