@@ -61,11 +61,11 @@ The Resource limits and Platform support tables (and the limits example command)
 
 `/demo` shows a real StegGuard run over the files in [stegguard/samples](https://github.com/stegguard/samples). `/blog` shows real output for sample files the script writes itself. The generated files (`public/demo/report.html`, `src/data/demo.json`, `src/data/blog.json`) are committed, so the deploy needs neither the samples nor Python.
 
-Regenerate the demo with StegGuard 0.6.1. The blog preserves a historical 0.5.0 walkthrough and uses its own pinned CLI.
+Regenerate the demo with StegGuard 0.7.0. The blog preserves a historical 0.5.0 walkthrough and uses its own pinned CLI.
 
 ```sh
 git clone https://github.com/stegguard/samples ../../stegno_samples   # first time only
-uv run --no-project --with stegguard==0.6.1 python scripts/build_demo.py --stegguard stegguard
+uv run --no-project --with stegguard==0.7.0 python scripts/build_demo.py --stegguard stegguard
 uv run --no-project --with stegguard==0.5.0 python scripts/build_blog.py
 npm test
 ```
@@ -103,6 +103,6 @@ the worker. Only static assets are requested.
 
 The build stages the locked Pyodide runtime and the website-owned Python
 source archive `vendor/stegguard-browser.zip`. The snapshot comes from
-StegGuard revision `b2af5c64e5828381f62d820004b3d9f6b0ba1415` and includes
+StegGuard `v0.7.0` (`6edc0a2ac30d1ec346b9ffbbbe0f1a2cafb3a878`) and includes
 the Apache license and project notice. The browser scanner builds independently
 of the upstream checkout. The docs page still uses the checkout described above.
