@@ -14,13 +14,29 @@ async function initScanner() {
   return runtime.runPython(`
 import json
 from stegguard import analyze_text, ScanLimits
+from stegguard.detector import (
+    attempt_decode_unicode_tags,
+    attempt_decode_variation_selectors,
+    attempt_decode_zero_width,
+)
 
 def scan(text):
     result = analyze_text(text, ScanLimits(max_file_bytes=32768, max_findings=100))
     findings = []
+    zw = result["zero_width"]
+    vs_decoded = attempt_decode_variation_selectors(zw)
+    tag_decoded = attempt_decode_unicode_tags(zw)
+    zw_decoded = attempt_decode_zero_width(zw)
+    if vs_decoded:
+        findings.append(f'Decoded variation-selector payload: "{vs_decoded}"')
+    if tag_decoded:
+        findings.append(f'Decoded Unicode tag payload: "{tag_decoded}"')
+    if zw_decoded and zw_decoded not in (vs_decoded, tag_decoded):
+        findings.append(f'Decoded zero-width payload: "{zw_decoded}"')
     for category in ("zero_width", "homoglyphs", "other_suspicious"):
         for item in result[category]:
-            findings.append(f"Line {item.line}, column {item.col}: U+{ord(item.char):04X} ({category.replace('_', ' ')}).")
+            detail = getattr(item, "name", None) or getattr(item, "description", None) or category.replace("_", " ")
+            findings.append(f"Line {item.line}, column {item.col}: U+{ord(item.char):04X} ({detail}).")
     for item in result["trailing_whitespace_lines"]:
         count = item.trailing_count
         unit = "character" if count == 1 else "characters"
